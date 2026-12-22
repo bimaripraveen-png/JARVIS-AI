@@ -66,13 +66,14 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         }
         val ask = Button(this).apply { text = "Ask JARVIS"; setOnClickListener { handle(input.text.toString()) } }
         val listen = Button(this).apply { text = "🎙 Speak / Matladu"; setOnClickListener { listenNow() } }
+        val enableControls = Button(this).apply { text = "Enable Universal App Controls"; setOnClickListener { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } }
         val commands = TextView(this).apply {
             text = "Try commands:\nopen YouTube • open Instagram • open Chrome\nopen camera • open maps • call 9876543210\nsettings • Wi-Fi • Bluetooth • alarm • time • battery"
             setTextColor(0xFFB8C4D8.toInt())
             textSize = 14f
             gravity = Gravity.CENTER
         }
-        listOf(heading, status, language, input, ask, listen, commands).forEach {
+        listOf(heading, status, language, input, ask, listen, enableControls, commands).forEach {
             root.addView(it, LinearLayout.LayoutParams(-1, if (it == heading) 76 else if (it == input) 110 else -2).apply { topMargin = 12 })
         }
         setContentView(ScrollView(this).apply { addView(root) })
@@ -116,6 +117,14 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private fun handle(raw: String) {
         val c = raw.lowercase(Locale.ROOT).trim()
         when {
+            c.contains("next reel") || c.contains("scroll down") || c.contains("swipe up") ||
+                c.contains("next video") || c.contains("scroll up") || c.contains("previous reel") ||
+                c.contains("swipe down") || c == "back" || c == "home" || c.contains("go back") ||
+                c.contains("go home") || c.contains("open messages") || c.contains("open dm") ||
+                c.contains("open chat") || c == "like" || c.startsWith("tap ") || c.startsWith("click ") -> {
+                sendBroadcast(Intent(JarvisAccessibilityService.ACTION_COMMAND).setPackage(packageName).putExtra("command", c))
+                say("Doing that on the current app.", "Current app lo chesthunna.")
+            }
             c.isBlank() -> say("Please type or speak a command.", "Command type cheyyi leda matladu.")
             ("food" in c || "order" in c || "biryani" in c || "pizza" in c || "burger" in c || "dosa" in c || "idli" in c || "restaurant" in c || "zomato" in c || "swiggy" in c || "chicken" in c) -> openFoodSearch(raw)
             "youtube" in c -> launch("com.google.android.youtube", "YouTube")
