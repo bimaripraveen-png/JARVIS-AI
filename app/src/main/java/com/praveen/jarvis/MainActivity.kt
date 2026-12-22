@@ -4,19 +4,26 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.AlarmClock
+import android.provider.MediaStore
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.widget.*
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private lateinit var tts: TextToSpeech
     private lateinit var status: TextView
     private lateinit var input: EditText
+    private lateinit var language: Spinner
     private var ready = false
+    private var selectedLanguage = "English"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,7 +31,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(28, 48, 28, 24)
+            setPadding(24, 38, 24, 24)
             setBackgroundColor(0xFF090D18.toInt())
         }
         val heading = TextView(this).apply {
@@ -34,29 +41,41 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             gravity = Gravity.CENTER
         }
         status = TextView(this).apply {
-            text = "Your personal assistant • Telugu + English"
+            text = "Hello Praveen • Your personal assistant"
             textSize = 15f
             setTextColor(0xFFE2E8F0.toInt())
             gravity = Gravity.CENTER
         }
+        language = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, listOf("English", "Telugu"))
+            onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+                override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+                    selectedLanguage = if (position == 1) "Telugu" else "English"
+                    if (ready) tts.language = if (position == 1) Locale("te", "IN") else Locale("en", "IN")
+                    status.text = "Language: $selectedLanguage"
+                }
+            }
+        }
         input = EditText(this).apply {
-            hint = "Type a command..."
+            hint = "Type a command / Command ivvandi"
             setHintTextColor(0xFF8792A8.toInt())
             setTextColor(0xFFFFFFFF.toInt())
             setSingleLine(false)
+            minLines = 2
         }
         val ask = Button(this).apply { text = "Ask JARVIS"; setOnClickListener { handle(input.text.toString()) } }
-        val listen = Button(this).apply { text = "🎙 Speak"; setOnClickListener { listenNow() } }
-        val help = TextView(this).apply {
-            text = "Try: open YouTube • open Chrome • settings • time • hello"
+        val listen = Button(this).apply { text = "🎙 Speak / Matladu"; setOnClickListener { listenNow() } }
+        val commands = TextView(this).apply {
+            text = "Try commands:\nopen YouTube • open Chrome • open camera\nopen maps • call 9876543210 • settings\nflashlight settings • alarm • time • battery"
             setTextColor(0xFFB8C4D8.toInt())
             textSize = 14f
             gravity = Gravity.CENTER
         }
-        listOf(heading, status, input, ask, listen, help).forEach {
-            root.addView(it, LinearLayout.LayoutParams(-1, if (it == heading) 90 else if (it == input) 120 else -2).apply { topMargin = 14 })
+        listOf(heading, status, language, input, ask, listen, commands).forEach {
+            root.addView(it, LinearLayout.LayoutParams(-1, if (it == heading) 76 else if (it == input) 110 else -2).apply { topMargin = 12 })
         }
-        setContentView(root)
+        setContentView(ScrollView(this).apply { addView(root) })
     }
 
     override fun onInit(result: Int) {
@@ -64,25 +83,25 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         if (ready) tts.language = Locale("en", "IN")
     }
 
-    private fun say(message: String) {
+    private fun say(en: String, te: String = en) {
+        val message = if (selectedLanguage == "Telugu") te else en
         status.text = message
         if (ready) tts.speak(message, TextToSpeech.QUEUE_FLUSH, null, "jarvis")
     }
 
     private fun listenNow() {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) { say("Speech recognition is not available on this phone."); return }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { say("Speech recognition is not available.", "Voice recognition available ga ledu."); return }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 10); return
         }
+        val locale = if (selectedLanguage == "Telugu") "te-IN" else "en-IN"
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "en-IN")
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to JARVIS")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale)
+            putExtra(RecognizerIntent.EXTRA_PROMPT, if (selectedLanguage == "Telugu") "Matladandi" else "Speak to JARVIS")
         }
-        try {
-            startActivityForResult(intent, 11)
-        } catch (_: Exception) { say("Voice input could not start.") }
+        try { startActivityForResult(intent, 11) } catch (_: Exception) { say("Voice input could not start.", "Voice input start avvaledu.") }
     }
 
     @Deprecated("Legacy activity result for broad Android compatibility")
@@ -95,21 +114,38 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     }
 
     private fun handle(raw: String) {
-        val command = raw.lowercase(Locale.ROOT).trim()
+        val c = raw.lowercase(Locale.ROOT).trim()
         when {
-            command.isBlank() -> say("Please type or speak a command.")
-            "youtube" in command -> launch("com.google.android.youtube", "YouTube")
-            "chrome" in command || "browser" in command -> launch("com.android.chrome", "Chrome")
-            "settings" in command -> { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)); say("Opening settings.") }
-            "time" in command -> say("The time is " + java.text.SimpleDateFormat("h:mm a", Locale.getDefault()).format(java.util.Date()))
-            "hello" in command || "hi" == command -> say("Hello Praveen! How can I help you?")
-            else -> say("I heard: $raw. This starter version supports phone shortcuts. Online AI answers need an AI service connection.")
+            c.isBlank() -> say("Please type or speak a command.", "Command type cheyyi leda matladu.")
+            "youtube" in c -> launch("com.google.android.youtube", "YouTube")
+            "chrome" in c || "browser" in c -> launch("com.android.chrome", "Chrome")
+            "camera" in c || "photo" in c -> openIntent(Intent(MediaStore.ACTION_IMAGE_CAPTURE), "Camera")
+            "maps" in c || "map" in c -> openIntent(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=Siddipet")), "Maps")
+            "settings" in c -> openIntent(Intent(android.provider.Settings.ACTION_SETTINGS), "Settings")
+            "wifi" in c -> openIntent(Intent(android.provider.Settings.ACTION_WIFI_SETTINGS), "Wi-Fi settings")
+            "bluetooth" in c -> openIntent(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS), "Bluetooth settings")
+            "alarm" in c -> openIntent(Intent(AlarmClock.ACTION_SET_ALARM), "Alarm")
+            "battery" in c -> openIntent(Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS), "Battery settings")
+            c.startsWith("call ") -> {
+                val number = raw.substringAfter("call", "").trim()
+                if (number.isNotBlank()) openIntent(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")), "Dialer") else say("Say a phone number.", "Phone number cheppu.")
+            }
+            "time" in c -> say("The time is " + SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date()), "Ippudu samayam " + SimpleDateFormat("h:mm", Locale.getDefault()).format(Date()))
+            "hello" in c || c == "hi" -> say("Hello Praveen! How can I help you?", "Namaskaram Praveen! Nenu ela help cheyyali?")
+            "help" in c || "commands" in c -> say("Try YouTube, Chrome, camera, maps, call, Wi-Fi, Bluetooth, alarm, battery or time.", "YouTube, Chrome, camera, maps, call, Wi-Fi, Bluetooth, alarm, battery leda time ani cheppu.")
+            else -> say("I heard: $raw. Online AI chat is not connected yet.", "Nuvvu cheppindi: $raw. Online AI chat inka connect cheyyaledu.")
         }
+    }
+
+    private fun openIntent(intent: Intent, label: String) {
+        try { startActivity(intent); say("Opening $label.", "$label open chesthunna.") }
+        catch (_: Exception) { say("$label is not available.", "$label available ga ledu.") }
     }
 
     private fun launch(pkg: String, label: String) {
         val intent = packageManager.getLaunchIntentForPackage(pkg)
-        if (intent != null) { startActivity(intent); say("Opening $label.") } else say("$label app was not found.")
+        if (intent != null) { startActivity(intent); say("Opening $label.", "$label open chesthunna.") }
+        else say("$label app was not found.", "$label app kanipinchaledu.")
     }
 
     override fun onDestroy() {
