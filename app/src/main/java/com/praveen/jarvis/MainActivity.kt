@@ -67,7 +67,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         val ask = Button(this).apply { text = "Ask JARVIS"; setOnClickListener { handle(input.text.toString()) } }
         val listen = Button(this).apply { text = "🎙 Speak / Matladu"; setOnClickListener { listenNow() } }
         val commands = TextView(this).apply {
-            text = "Try commands:\nopen YouTube • open Chrome • open camera\nopen maps • call 9876543210 • settings\nflashlight settings • alarm • time • battery"
+            text = "Try commands:\nopen YouTube • open Instagram • open Chrome\nopen camera • open maps • call 9876543210\nsettings • Wi-Fi • Bluetooth • alarm • time • battery"
             setTextColor(0xFFB8C4D8.toInt())
             textSize = 14f
             gravity = Gravity.CENTER
@@ -118,6 +118,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         when {
             c.isBlank() -> say("Please type or speak a command.", "Command type cheyyi leda matladu.")
             "youtube" in c -> launch("com.google.android.youtube", "YouTube")
+            "instagram" in c -> launch("com.instagram.android", "Instagram")
             "chrome" in c || "browser" in c -> launch("com.android.chrome", "Chrome")
             "camera" in c || "photo" in c -> openIntent(Intent(MediaStore.ACTION_IMAGE_CAPTURE), "Camera")
             "maps" in c || "map" in c -> openIntent(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=Siddipet")), "Maps")
