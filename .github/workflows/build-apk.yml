@@ -16,12 +16,16 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload APK
+      - name: Build Play Store bundle
+        run: gradle bundleRelease
+      - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
         with:
-          name: JARVIS-AI-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: JARVIS-AI-API36
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
