@@ -131,9 +131,16 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 if (number.isNotBlank()) openIntent(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")), "Dialer") else say("Say a phone number.", "Phone number cheppu.")
             }
             "time" in c -> say("The time is " + SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date()), "Ippudu samayam " + SimpleDateFormat("h:mm", Locale.getDefault()).format(Date()))
+            "date" in c || "today" in c -> say("Today is " + SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(Date()), "Eeroju " + SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).format(Date()))
+            "your name" in c || "who are you" in c -> say("I am JARVIS, your personal phone assistant.", "Nenu JARVIS, nee personal phone assistant ni.")
+            "who am i" in c || "my name" in c -> say("You are Praveen.", "Nuvvu Praveen.")
+            "how are you" in c -> say("I am running well. What can I do for you?", "Nenu baagunnanu. Neeku em help cheyyali?")
+            "joke" in c -> say("Why did the phone wear glasses? It lost its contacts!", "Phone enduku glasses vesukundi? Contacts kanipinchaledu!")
+            "motivate" in c || "motivation" in c -> say("Keep going, Praveen. Small steps every day create big results.", "Praveen, aagakunda munduku vellu. Roju chinna steps pedda results isthayi.")
+            "thank" in c -> say("You are welcome, Praveen.", "Parledhu Praveen!")
             "hello" in c || c == "hi" -> say("Hello Praveen! How can I help you?", "Namaskaram Praveen! Nenu ela help cheyyali?")
-            "help" in c || "commands" in c -> say("Try YouTube, Chrome, camera, maps, call, Wi-Fi, Bluetooth, alarm, battery or time.", "YouTube, Chrome, camera, maps, call, Wi-Fi, Bluetooth, alarm, battery leda time ani cheppu.")
-            else -> say("I heard: $raw. Online AI chat is not connected yet.", "Nuvvu cheppindi: $raw. Online AI chat inka connect cheyyaledu.")
+            "help" in c || "commands" in c -> say("Try YouTube, Chrome, camera, maps, call, Wi-Fi, Bluetooth, alarm, battery, date, time, joke or motivation.", "YouTube, Chrome, camera, maps, call, Wi-Fi, Bluetooth, alarm, battery, date, time, joke leda motivation ani cheppu.")
+            else -> say("I can work offline for phone commands and basic replies. For open-ended AI answers, a free online AI provider still needs an account and API key.", "Phone commands mariyu basic answers offline lo chesthanu. Anni questions ki AI answers kavali ante free online AI provider account, API key avasaram.")
         }
     }
 
