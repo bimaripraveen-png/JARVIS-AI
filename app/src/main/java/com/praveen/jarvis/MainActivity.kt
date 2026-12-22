@@ -124,6 +124,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 c.contains("open chat") || c == "like" || c.startsWith("tap ") || c.startsWith("click ") -> {
                 sendBroadcast(Intent(JarvisAccessibilityService.ACTION_COMMAND).setPackage(packageName).putExtra("command", c))
                 say("Doing that on the current app.", "Current app lo chesthunna.")
+                finish()
             }
             c.isBlank() -> say("Please type or speak a command.", "Command type cheyyi leda matladu.")
             ("food" in c || "order" in c || "biryani" in c || "pizza" in c || "burger" in c || "dosa" in c || "idli" in c || "restaurant" in c || "zomato" in c || "swiggy" in c || "chicken" in c) -> openFoodSearch(raw)
