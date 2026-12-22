@@ -7,9 +7,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.os.Build
-import android.provider.Settings
 import android.view.Gravity
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.Toast
@@ -57,11 +57,9 @@ class JarvisAccessibilityService : AccessibilityService() {
     private fun performCommand(command: String) {
         when {
             command.contains("scroll down") || command.contains("next reel") || command.contains("swipe up") ||
-                command.contains("next video") || command.contains("scroll") -> {
-                if (!performGlobalAction(GLOBAL_ACTION_SCROLL_FORWARD)) swipe(true)
-            }
+                command.contains("next video") || command == "scroll" -> swipe(true)
             command.contains("scroll up") || command.contains("previous reel") || command.contains("swipe down") ->
-                if (!performGlobalAction(GLOBAL_ACTION_SCROLL_BACKWARD)) swipe(false)
+                swipe(false)
             command == "back" || command.contains("go back") -> performGlobalAction(GLOBAL_ACTION_BACK)
             command == "home" || command.contains("go home") -> performGlobalAction(GLOBAL_ACTION_HOME)
             command.contains("open messages") || command.contains("open dm") || command.contains("open chat") ->
@@ -107,6 +105,7 @@ class JarvisAccessibilityService : AccessibilityService() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
     override fun onInterrupt() {}
     override fun onDestroy() {
         try { unregisterReceiver(commandReceiver) } catch (_: Exception) {}
