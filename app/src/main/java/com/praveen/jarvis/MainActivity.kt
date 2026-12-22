@@ -117,6 +117,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         val c = raw.lowercase(Locale.ROOT).trim()
         when {
             c.isBlank() -> say("Please type or speak a command.", "Command type cheyyi leda matladu.")
+            ("food" in c || "order" in c || "biryani" in c || "pizza" in c || "burger" in c || "dosa" in c || "idli" in c || "restaurant" in c || "zomato" in c || "swiggy" in c || "chicken" in c) -> openFoodSearch(raw)
             "youtube" in c -> launch("com.google.android.youtube", "YouTube")
             "instagram" in c -> launch("com.instagram.android", "Instagram")
             "chrome" in c || "browser" in c -> launch("com.android.chrome", "Chrome")
@@ -141,8 +142,24 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             "thank" in c -> say("You are welcome, Praveen.", "Parledhu Praveen!")
             "hello" in c || c == "hi" -> say("Hello Praveen! How can I help you?", "Namaskaram Praveen! Nenu ela help cheyyali?")
             "help" in c || "commands" in c -> say("Try YouTube, Chrome, camera, maps, call, Wi-Fi, Bluetooth, alarm, battery, date, time, joke or motivation.", "YouTube, Chrome, camera, maps, call, Wi-Fi, Bluetooth, alarm, battery, date, time, joke leda motivation ani cheppu.")
-            else -> say("I can work offline for phone commands and basic replies. For open-ended AI answers, a free online AI provider still needs an account and API key.", "Phone commands mariyu basic answers offline lo chesthanu. Anni questions ki AI answers kavali ante free online AI provider account, API key avasaram.")
+            else -> openWebSearch(raw)
         }
+    }
+
+    private fun openFoodSearch(raw: String) {
+        val query = raw.lowercase(Locale.ROOT)
+            .replace(Regex("\\b(order|food|please|find|search|near me|in siddipet|zomato|swiggy|chey|cheyyi|kavali|pettu|ivvu)\\b"), " ")
+            .replace(Regex("\\s+"), " ").trim()
+        val item = if (query.isBlank()) "restaurants near Siddipet" else query
+        val url = "https://www.zomato.com/search?query=" + Uri.encode(item)
+        say("Opening food search for $item. Choose items and confirm payment yourself.", "$item kosam food search open chesthunna. Items select chesi payment nuvvu confirm cheyyali.")
+        openIntent(Intent(Intent.ACTION_VIEW, Uri.parse(url)), "Food search")
+    }
+
+    private fun openWebSearch(raw: String) {
+        val url = "https://www.google.com/search?q=" + Uri.encode(raw)
+        say("Searching the web for: $raw", "Internet lo search chesthunna: $raw")
+        openIntent(Intent(Intent.ACTION_VIEW, Uri.parse(url)), "Web search")
     }
 
     private fun openIntent(intent: Intent, label: String) {
